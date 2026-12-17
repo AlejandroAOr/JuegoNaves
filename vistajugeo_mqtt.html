@@ -1,0 +1,433 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Juego de Dos Jugadores</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+}
+
+body {
+    background: #080810;
+    display: flex;
+    justify-content: center;
+    font-family: 'Courier New', monospace;
+}
+
+.consola {
+    width: min(100vw, 680px);
+    height: 100dvh;
+    background: #03040a;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+/* JUGADORES */
+
+.jugador {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    padding: 8px;
+}
+
+.rojo {
+    color: #ff3045;
+}
+
+.azul {
+    color: #00aaff;
+}
+
+/* CONTROLES GRANDES */
+
+.controles {
+    width: 100%;
+    flex: 1;
+    min-height: 0;
+
+    display: flex;
+    justify-content: space-evenly;
+    align-items: center;
+
+    border: 4px solid currentColor;
+    border-radius: 22px;
+
+    background: #050914;
+
+    box-shadow:
+        0 0 18px currentColor,
+        inset 0 0 18px currentColor;
+}
+
+/* BOTONES GRANDES Y FACILES DE PRESIONAR */
+
+.boton {
+    width: clamp(85px, 19vw, 125px);
+    height: clamp(85px, 19vw, 125px);
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    border: 5px solid currentColor;
+    border-radius: 50%;
+
+    background: #080d20;
+    color: currentColor;
+
+    font-size: clamp(38px, 8vw, 58px);
+    font-weight: bold;
+
+    box-shadow:
+        0 0 18px currentColor,
+        inset 0 0 15px currentColor;
+
+    cursor: pointer;
+    user-select: none;
+    touch-action: none;
+}
+
+.boton:active {
+    background: currentColor;
+    color: white;
+    transform: scale(.93);
+}
+
+/* MARCADOR CENTRAL */
+
+.marcador {
+    height: 125px;
+    flex-shrink: 0;
+
+    display: flex;
+    flex-direction: column;
+
+    background: #03040a;
+
+    border-top: 3px solid #333;
+    border-bottom: 3px solid #333;
+}
+
+/* ESTADISTICAS */
+
+.estado {
+    flex: 1;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+
+    padding: 4px 7px;
+    background: #050810;
+}
+
+/* JUGADOR ROJO INVERTIDO */
+
+.rojo-estado {
+    color: #ff3045;
+
+    border-top: 2px solid #ff3045;
+    border-bottom: 2px solid #ff3045;
+
+    box-shadow: inset 0 0 12px #ff3045;
+
+    transform: rotate(180deg);
+}
+
+/* JUGADOR AZUL NORMAL */
+
+.azul-estado {
+    color: #00aaff;
+
+    border-top: 2px solid #00aaff;
+    border-bottom: 2px solid #00aaff;
+
+    box-shadow: inset 0 0 12px #00aaff;
+}
+
+/* VIDAS Y PUNTOS */
+
+.seccion {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+
+.etiqueta {
+    color: white;
+    font-size: clamp(11px, 2vw, 16px);
+    font-weight: bold;
+}
+
+.vidas {
+    font-size: clamp(19px, 4vw, 28px);
+    letter-spacing: 2px;
+}
+
+.puntos {
+    font-size: clamp(15px, 3.5vw, 23px);
+    font-weight: bold;
+    color: #ffe600;
+    text-shadow: 0 0 10px #ffe600;
+    letter-spacing: 1px;
+}
+
+.separador {
+    height: 45px;
+    width: 3px;
+    background: currentColor;
+}
+
+/* PANTALLAS PEQUEÑAS */
+
+@media (max-height: 600px) {
+
+    .jugador {
+        padding: 5px;
+    }
+
+    .marcador {
+        height: 100px;
+    }
+
+    .boton {
+        width: 75px;
+        height: 75px;
+        font-size: 35px;
+    }
+
+    .separador {
+        height: 30px;
+    }
+}
+
+@media (max-width: 350px) {
+
+    .boton {
+        width: 75px;
+        height: 75px;
+    }
+
+    .seccion {
+        gap: 4px;
+    }
+
+    .vidas {
+        font-size: 17px;
+        letter-spacing: 0;
+    }
+
+    .puntos {
+        font-size: 13px;
+    }
+
+    .etiqueta {
+        font-size: 9px;
+    }
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="consola">
+
+    <!-- JUGADOR ROJO -->
+
+    <section class="jugador rojo">
+
+        <div class="controles">
+
+            <button class="boton" id="rojoIzquierda">
+                ←
+            </button>
+
+            <button class="boton" id="rojoDisparo">
+                ●
+            </button>
+
+            <button class="boton" id="rojoDerecha">
+                →
+            </button>
+
+        </div>
+
+    </section>
+
+
+    <!-- MARCADOR CENTRAL -->
+
+    <div class="marcador">
+
+        <!-- ESTADISTICAS ROJAS -->
+
+        <div class="estado rojo-estado">
+
+            <div class="seccion">
+                <span class="etiqueta">VIDAS</span>
+
+                <span class="vidas" id="vidasRojo">
+                    ♥ ♥ ♥
+                </span>
+            </div>
+
+            <div class="separador"></div>
+
+            <div class="seccion">
+                <span class="etiqueta">PUNTOS</span>
+
+                <span class="puntos" id="puntosRojo">
+                    000000
+                </span>
+            </div>
+
+        </div>
+
+
+        <!-- ESTADISTICAS AZULES -->
+
+        <div class="estado azul-estado">
+
+            <div class="seccion">
+                <span class="etiqueta">VIDAS</span>
+
+                <span class="vidas" id="vidasAzul">
+                    ♥ ♥ ♥
+                </span>
+            </div>
+
+            <div class="separador"></div>
+
+            <div class="seccion">
+                <span class="etiqueta">PUNTOS</span>
+
+                <span class="puntos" id="puntosAzul">
+                    000000
+                </span>
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- JUGADOR AZUL -->
+
+    <section class="jugador azul">
+
+        <div class="controles">
+
+            <button class="boton" id="azulIzquierda">
+                ←
+            </button>
+
+            <button class="boton" id="azulDisparo">
+                ●
+            </button>
+
+            <button class="boton" id="azulDerecha">
+                →
+            </button>
+
+        </div>
+
+    </section>
+
+</div>
+
+
+<!-- MQTT.js: conexion del navegador al broker por WebSocket -->
+<script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
+<script>
+const TOPIC_CMD = "itsh/novastrike/cmd";
+const TOPIC_ESTADO = "itsh/novastrike/estado";
+const MQTT_URL = "wss://broker.emqx.io:8084/mqtt";
+
+const mqttClient = mqtt.connect(MQTT_URL, {
+    clientId: "web_novastrike_" + Math.random().toString(16).slice(2, 10),
+    clean: true,
+    connectTimeout: 10000,
+    reconnectPeriod: 2000
+});
+
+mqttClient.on("connect", () => {
+    console.log("Conectado al servidor MQTT");
+});
+
+mqttClient.on("error", (error) => {
+    console.error("Error MQTT:", error);
+});
+
+function enviarComando(comando) {
+    if (mqttClient.connected) {
+        mqttClient.publish(TOPIC_CMD, String(comando), { qos: 0, retain: false });
+    } else {
+        console.warn("Aun no hay conexion MQTT; comando no enviado:", comando);
+    }
+}
+
+// Mantener presionado repite el movimiento para que la nave avance continuamente.
+function configurarMovimiento(idBoton, comando) {
+    const boton = document.getElementById(idBoton);
+    let repeticion = null;
+
+    const iniciar = (evento) => {
+        evento.preventDefault();
+        if (repeticion !== null) return;
+        enviarComando(comando);
+        repeticion = setInterval(() => enviarComando(comando), 140);
+    };
+
+    const detener = () => {
+        if (repeticion !== null) {
+            clearInterval(repeticion);
+            repeticion = null;
+        }
+    };
+
+    boton.addEventListener("pointerdown", iniciar);
+    boton.addEventListener("pointerup", detener);
+    boton.addEventListener("pointerleave", detener);
+    boton.addEventListener("pointercancel", detener);
+    boton.addEventListener("contextmenu", evento => evento.preventDefault());
+}
+
+// Nave 1 (roja): 1 sube y 2 baja.
+configurarMovimiento("rojoIzquierda", "1");
+configurarMovimiento("rojoDerecha", "2");
+
+// Nave 2 (azul): 3 sube y 4 baja.
+configurarMovimiento("azulIzquierda", "3");
+configurarMovimiento("azulDerecha", "4");
+
+// Disparos: 0 para nave 1 y 5 para nave 2.
+document.getElementById("rojoDisparo").addEventListener("pointerdown", (evento) => {
+    evento.preventDefault();
+    enviarComando("0");
+});
+
+document.getElementById("azulDisparo").addEventListener("pointerdown", (evento) => {
+    evento.preventDefault();
+    enviarComando("5");
+});
+</script>
+
+</body>
+</html>
